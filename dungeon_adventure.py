@@ -101,7 +101,6 @@ def main():
         if outcome == "treasure":
             treasure_name = random.choice(list(treasures.keys()))
             player['inventory'].append(treasure_name)
-            player['treasurevalue'] = player.get('treasurevalue', 0) + treasures[treasure_name]
             print(f"You found: {treasure_name} (+{treasures[treasure_name]} value)")
         elif outcome == "trap":
             trap_damage = random.randint(1,10)
@@ -109,8 +108,10 @@ def main():
             print(f"You triggered a trap and took {trap_damage}. Health: {player['health']}")       
         else:
             print("Nothing happens.")
-        if player.get('health', 100) <= 0:
+        if player['health'] <= 0:
             print("You died!")
+            return True
+        return False
         # TODO: Update player dictionary accordingly
         # TODO: Print messages describing what happened
 
@@ -133,9 +134,9 @@ def main():
         print(player['health'])
         # TODO: If the inventory list is not empty, print items joined by commas
         if player['inventory']:
-            print(','.join(player['inventory']))
+            print(f"Inventory: {','.join(player['inventory'])}")
         else:
-            print("You have no items yet.")
+            print("Inventory: You have no items yet.")
         # TODO: Otherwise print “You have no items yet.”
 
 
@@ -157,7 +158,7 @@ def main():
             total_score += value
                          
         # TODO: Print final health, items, and total value
-        print(f"Final Health: {player["health"]}")
+        print(f"Final Health: {player['health']}")
         if player["inventory"]:
             print(f"Inventory contents(total value = {total_score}): ")
             inventory_contents = ", ".join(player["inventory"])
@@ -196,8 +197,11 @@ def main():
                 display_options(room)
                 player_input = input()
                 if player_input == "1":
+                    died = search_room(player, treasures)
+                    if died:
+                        end_game(player, treasures)
+                        return
                     search_room(player, treasures)
-                    break
                 elif player_input == "2":
                     break
                 elif player_input == "3":
